@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>早睡打卡 · 每天早点睡</title>
+<meta name="description" content="一个纯前端的早睡打卡应用：点一下打卡、连续天数、月历热力图、睡前提醒。数据只存在你自己的浏览器里。">
+<meta name="theme-color" content="#08061a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="早睡打卡">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="bg" aria-hidden="true">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <main id="main">
+
+    <!-- ============ 打卡 ============ -->
+    <section class="panel is-active" id="panel-home">
+      <header class="page-head">
+        <div>
+          <p class="greet" id="greet">晚上好</p>
+          <h1 class="title" id="today-title">11月27日 星期五</h1>
+        </div>
+        <div class="pill pill-flame" title="连续天数">
+          <svg viewBox="0 0 24 24" class="ic"><path d="M12 2c.5 3.2-1.6 4.6-3 6.4C7.4 10.5 6 12.3 6 15a6 6 0 0 0 12 0c0-2.7-1.4-4.6-3-6.4C13.6 6.6 11.5 5.2 12 2Z" fill="currentColor"/></svg>
+          <span id="head-streak">0</span>
+        </div>
+      </header>
+
+      <div class="hero">
+        <button class="ring" id="checkin-btn" aria-label="打卡入睡">
+          <svg class="ring-svg" viewBox="0 0 240 240" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8c78ff"/>
+                <stop offset="55%" stop-color="#ffd699"/>
+                <stop offset="100%" stop-color="#8c78ff"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="120" cy="120" r="104"/>
+            <circle class="ring-progress" id="ring-progress" cx="120" cy="120" r="104"/>
+          </svg>
+          <span class="ring-inner">
+            <svg viewBox="0 0 24 24" class="ring-moon" id="ring-icon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
+            <b class="ring-num" id="ring-num">0</b>
+            <span class="ring-unit">天连续早睡</span>
+            <span class="ring-cta" id="ring-cta">点一下，打卡去睡</span>
+          </span>
+        </button>
+      </div>
+
+      <p class="countdown" id="countdown">距离 23:00 还有 2 小时 12 分</p>
+
+      <div class="card week-card">
+        <div class="card-head">
+          <span class="muted">近 7 天</span>
+          <span class="muted" id="week-count">0/7</span>
+        </div>
+        <div class="week" id="week"></div>
+      </div>
+
+      <div class="stats-row" id="home-stats"></div>
+
+      <div class="card plan" id="plan"></div>
+    </section>
+
+    <!-- ============ 记录 ============ -->
+    <section class="panel" id="panel-stats">
+      <header class="page-head">
+        <div>
+          <h1 class="title">打卡记录</h1>
+          <p class="greet" id="stats-sub">累计 0 天</p>
+        </div>
+      </header>
+
+      <div class="grid2" id="summary"></div>
+
+      <div class="card calendar-card">
+        <div class="card-head">
+          <span class="cal-month" id="cal-month">2026年11月</span>
+          <span class="cal-nav">
+            <button id="cal-prev" aria-label="上个月">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="cal-next" aria-label="下个月">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </span>
+        </div>
+        <div class="cal-weekdays">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="legend">
+          <span><i style="background:#ffd699"></i>早睡达标</span>
+          <span><i style="background:rgba(140,120,255,.75)"></i>晚睡打卡</span>
+          <span><i style="background:rgba(255,255,255,.07)"></i>未打卡</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">最近打卡</span></div>
+        <div class="records" id="records"></div>
+      </div>
+    </section>
+
+    <!-- ============ 设置 ============ -->
+    <section class="panel" id="panel-settings">
+      <header class="page-head">
+        <div>
+          <h1 class="title">设置</h1>
+          <p class="greet">提醒时间、目标睡觉时间都可以改</p>
+        </div>
+      </header>
+
+      <div class="group">
+        <p class="group-label">提醒</p>
+        <div class="card card-tight">
+          <label class="row">
+            <span class="row-ic">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10.5 20a1.8 1.8 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <span class="row-label">每日提醒</span>
+            <input type="time" id="in-reminder" class="time">
+          </label>
+          <label class="row">
+            <span class="row-ic">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M12 3a6 6 0 0 0-6 6v4l-2 4h16l-2-4V9a6 6 0 0 0-6-6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="row-label">开启提醒</span>
+            <input type="checkbox" id="in-notify" class="switch">
+          </label>
+          <label class="row" id="row-advance">
+            <span class="row-ic">
+              <svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <span class="row-label">提前再提醒一次</span>
+            <input type="checkbox" id="in-advance" class="switch">
+          </label>
+          <label class="row" id="row-advance-min">
+            <span class="row-ic">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M7 3h10M7 21h10M8 3v3.5L12 11l4-4.5V3M8 21v-3.5L12 13l4 4.5V21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="row-label">提前量</span>
+            <select id="in-advance-min" class="select">
+              <option value="10">10 分钟</option>
+              <option value="15">15 分钟</option>
+              <option value="20">20 分钟</option>
+              <option value="30">30 分钟</option>
+              <option value="45">45 分钟</option>
+              <option value="60">60 分钟</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="group">
+        <p class="group-label">目标</p>
+        <div class="card card-tight">
+          <label class="row">
+            <span class="row-ic">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M3 18v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5M3 18h18M6 11V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <span class="row-label">目标睡觉时间</span>
+            <input type="time" id="in-target" class="time">
+          </label>
+        </div>
+        <p class="hint">打卡时间不超过目标时间 15 分钟，就算「早睡达标」。凌晨 4 点前打卡算作前一天。</p>
+      </div>
+
+      <div class="group">
+        <p class="group-label">通知状态</p>
+        <div class="card card-tight">
+          <div class="row">
+            <span class="row-ic"><span class="dot" id="notify-dot"></span></span>
+            <span class="row-label" id="notify-status">还未知</span>
+            <span class="muted small" id="notify-count"></span>
+          </div>
+          <button class="row row-btn accent" id="btn-notify">
+            <svg viewBox="0 0 24 24" class="ic"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10.5 20a1.8 1.8 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span class="row-label accent">允许浏览器通知</span>
+          </button>
+          <button class="row row-btn accent" id="btn-test">
+            <svg viewBox="0 0 24 24" class="ic"><path d="M4 12l16-8-6 16-3-6-7-2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span class="row-label accent">发一条测试通知</span>
+          </button>
+        </div>
+        <p class="hint">网页版提醒只在页面打开时生效（浏览器限制）。想真正收到定时提醒，用 iOS 原生版，或者把本站「添加到主屏幕」。</p>
+      </div>
+
+      <div class="group">
+        <p class="group-label">数据</p>
+        <div class="card card-tight">
+          <button class="row row-btn" id="btn-export">
+            <svg viewBox="0 0 24 24" class="ic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="row-label">导出数据（JSON）</span>
+          </button>
+          <button class="row row-btn danger" id="btn-clear">
+            <svg viewBox="0 0 24 24" class="ic"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="row-label" id="clear-label">清空打卡记录</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="group">
+        <p class="group-label">关于</p>
+        <div class="card card-tight">
+          <div class="row"><span class="row-label">版本</span><span class="value">1.0 · 网页版</span></div>
+          <div class="row"><span class="row-label">数据存储</span><span class="value">只存在本机浏览器</span></div>
+        </div>
+        <p class="hint">不联网、不埋点、没有账号。数据存在浏览器的 localStorage 里，清理浏览器数据会一起清掉。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" role="tablist">
+    <button class="tab is-active" data-tab="home" role="tab">
+      <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
+      <span>打卡</span>
+    </button>
+    <button class="tab" data-tab="stats" role="tab">
+      <svg viewBox="0 0 24 24"><path d="M5 19V10M12 19V5M19 19v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span>记录</span>
+    </button>
+    <button class="tab" data-tab="settings" role="tab">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>设置</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
